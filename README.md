@@ -39,10 +39,11 @@ When disabled, it:
 
 ## Usage
 
-Download both files into the same folder:
+Download only:
 
 - `awg-full-tunnel-menu.bat`
-- `awg-full-tunnel-menu.ps1`
+
+The batch file downloads the latest `awg-full-tunnel-menu.ps1` from this repository at launch.
 
 Run:
 
@@ -90,4 +91,3 @@ If the tool is interrupted after enabling, run it again and choose:
 ## License
 
 MIT
-
