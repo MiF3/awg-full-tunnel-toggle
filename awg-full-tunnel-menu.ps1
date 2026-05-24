@@ -146,7 +146,13 @@ function Invoke-TunnelAction {
     $tmp = Join-Path $env:TEMP "awg-fulltoggle-router.sh"
     New-RemoteScript | Set-Content -LiteralPath $tmp -Encoding ascii
 
-    Get-Content -LiteralPath $tmp -Raw | & ssh.exe -o BatchMode=yes -o ConnectTimeout=8 "$RouterUser@$Router" "sh -s -- $Action $ClientIP"
+    $remoteTmp = "/tmp/awg-fulltoggle-router.sh"
+    & scp.exe -q -o BatchMode=yes -o ConnectTimeout=8 $tmp "$RouterUser@$Router`:$remoteTmp"
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to copy router helper script."
+    }
+
+    & ssh.exe -o BatchMode=yes -o ConnectTimeout=8 "$RouterUser@$Router" "sh $remoteTmp $Action $ClientIP; rc=`$?; rm -f $remoteTmp; exit `$rc"
     if ($LASTEXITCODE -ne 0) {
         throw "Router action failed: $Action"
     }
@@ -257,4 +263,3 @@ while ($true) {
         Read-Host "Press Enter"
     }
 }
-
